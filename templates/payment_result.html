@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - ShopKart{% endblock %}
+
+{% block content %}
+<section class="payment-panel">
+    <div>
+        <p class="eyebrow">Payment status</p>
+        <h1>{{ title }}</h1>
+        <p>Order #{{ order.id }} has final status: <strong>{{ status }}</strong>.</p>
+    </div>
+
+    <div class="payment-summary">
+        <div>
+            <span>Transaction ID</span>
+            <strong>{{ order.txnid }}</strong>
+        </div>
+        <div>
+            <span>Amount</span>
+            <strong>{{ order.amount|currency }}</strong>
+        </div>
+        <div>
+            <span>PayU status</span>
+            <strong>{{ payu_status }}</strong>
+        </div>
+        <div>
+            <span>Hash verified</span>
+            <strong>{{ "Yes" if hash_ok else "No" }}</strong>
+        </div>
+    </div>
+
+    {% if status != "paid" %}
+        <div class="failure-box">
+            <span>Why payment failed</span>
+            <strong>{{ failure_reason }}</strong>
+            <p>
+                This is the exact reason PayU sent to the website. For UPI, PayU or the bank may sometimes return only
+                a general failure/cancelled status instead of a specific reason like wrong UPI PIN or insufficient balance.
+            </p>
+        </div>
+
+        <div class="payment-details">
+            {% if failure_details.error_message %}
+                <div>
+                    <span>Error message</span>
+                    <strong>{{ failure_details.error_message }}</strong>
+                </div>
+            {% endif %}
+            {% if failure_details.field9 %}
+                <div>
+                    <span>Gateway message</span>
+                    <strong>{{ failure_details.field9 }}</strong>
+                </div>
+            {% endif %}
+            {% if failure_details.error %}
+                <div>
+                    <span>Error code</span>
+                    <strong>{{ failure_details.error }}</strong>
+                </div>
+            {% endif %}
+            {% if failure_details.unmappedstatus %}
+                <div>
+                    <span>PayU internal status</span>
+                    <strong>{{ failure_details.unmappedstatus }}</strong>
+                </div>
+            {% endif %}
+            {% if failure_details.mode %}
+                <div>
+                    <span>Payment mode</span>
+                    <strong>{{ failure_details.mode }}</strong>
+                </div>
+            {% endif %}
+            {% if failure_details.bank_ref_num %}
+                <div>
+                    <span>Bank reference</span>
+                    <strong>{{ failure_details.bank_ref_num }}</strong>
+                </div>
+            {% endif %}
+            {% if failure_details.mihpayid %}
+                <div>
+                    <span>PayU ID</span>
+                    <strong>{{ failure_details.mihpayid }}</strong>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if response_fields %}
+            <details class="payu-raw">
+                <summary>Show PayU response received by website</summary>
+                <dl>
+                    {% for field in response_fields %}
+                        <div>
+                            <dt>{{ field.key }}</dt>
+                            <dd>{{ field.value }}</dd>
+                        </div>
+                    {% endfor %}
+                </dl>
+            </details>
+        {% endif %}
+    {% endif %}
+
+    <div class="payment-actions">
+        <a class="primary-link" href="{{ url_for('index') }}">Continue shopping</a>
+        <a class="ghost-link" href="{{ url_for('cart') }}">View cart</a>
+    </div>
+</section>
+{% endblock %}

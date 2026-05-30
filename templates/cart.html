@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Your Cart - Shopkart{% endblock %}
+
+{% block content %}
+<section class="cart-layout">
+    <div class="cart-list">
+        <div class="section-heading">
+            <p class="eyebrow">Shopping cart</p>
+            <h1>Your selected items</h1>
+        </div>
+
+        {% if items %}
+            {% for item in items %}
+                <article class="cart-item">
+                    <img src="{{ url_for('static', filename='img/products/' ~ item.image) }}" alt="{{ item.name }}">
+                    <div class="cart-item-copy">
+                        <p class="brand-name">{{ item.brand }}</p>
+                        <a href="{{ url_for('product_detail', slug=item.slug) }}">{{ item.name }}</a>
+                        <div class="price-row">
+                            <strong>{{ item.price|currency }}</strong>
+                            <span>{{ item.mrp|currency }}</span>
+                        </div>
+                    </div>
+                    <form class="quantity-form" action="{{ url_for('update_cart', item_id=item.id) }}" method="post">
+                        <label for="quantity-{{ item.id }}">Qty</label>
+                        <input id="quantity-{{ item.id }}" name="quantity" type="number" min="1" max="{{ item.stock }}" value="{{ item.quantity }}">
+                        <button type="submit">Update</button>
+                    </form>
+                    <form action="{{ url_for('remove_from_cart', item_id=item.id) }}" method="post">
+                        <button class="ghost-button" type="submit">Remove</button>
+                    </form>
+                </article>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <h2>Your cart is empty</h2>
+                <p>Products you add will appear here and inside the admin dashboard.</p>
+                <a class="primary-link" href="{{ url_for('index') }}">Start shopping</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <aside class="price-panel">
+        <h2>Price details</h2>
+        <div class="price-line">
+            <span>Subtotal</span>
+            <strong>{{ subtotal|currency }}</strong>
+        </div>
+        <div class="price-line">
+            <span>Discount savings</span>
+            <strong class="save">{{ savings|currency }}</strong>
+        </div>
+        <div class="price-line">
+            <span>Delivery</span>
+            <strong>Free</strong>
+        </div>
+        <div class="price-total">
+            <span>Total</span>
+            <strong>{{ subtotal|currency }}</strong>
+        </div>
+        {% if items %}
+            <form class="checkout-form" action="{{ url_for('checkout') }}" method="post">
+                <button type="submit">Checkout with PayU</button>
+            </form>
+        {% endif %}
+    </aside>
+</section>
+{% endblock %}

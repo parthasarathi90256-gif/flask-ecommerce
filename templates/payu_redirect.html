@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Redirecting to PayU - ShopKart{% endblock %}
+
+{% block content %}
+<section class="payment-panel">
+    <div>
+        <p class="eyebrow">PayU checkout</p>
+        <h1>Ready for payment</h1>
+        <p>Order #{{ order.id }} is ready. Continue to PayU when you want to complete the payment.</p>
+    </div>
+
+    <form id="payuForm"
+          method="post"
+          action="{{ payu_url }}"
+          target="_blank">
+
+        {% for key, value in params.items() %}
+            <input type="hidden" name="{{ key }}" value="{{ value }}">
+        {% endfor %}
+
+        <button type="submit">
+            Continue to PayU
+        </button>
+
+    </form>
+
+    <form action="{{ url_for('cancel_checkout', txnid=order.txnid) }}" method="post">
+        <button class="secondary-button" type="submit">Cancel and return to cart</button>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - Shopkart{% endblock %}
+
+{% block content %}
+<section class="admin-hero band">
+    <div>
+        <p class="eyebrow">Admin</p>
+        <h1>User cart activity</h1>
+        <p>See every user, what they added to cart, item quantities, and total cart value from SQLite.</p>
+    </div>
+    <div class="admin-stats">
+        <div>
+            <span>Users</span>
+            <strong>{{ stats.users }}</strong>
+        </div>
+        <div>
+            <span>Products</span>
+            <strong>{{ stats.products }}</strong>
+        </div>
+        <div>
+            <span>Cart Units</span>
+            <strong>{{ stats.cart_units }}</strong>
+        </div>
+        <div>
+            <span>Cart Value</span>
+            <strong>{{ stats.cart_value|currency }}</strong>
+        </div>
+        <div>
+            <span>Paid Orders</span>
+            <strong>{{ stats.paid_orders }}</strong>
+        </div>
+        <div>
+            <span>Pending</span>
+            <strong>{{ stats.pending_orders }}</strong>
+        </div>
+    </div>
+</section>
+
+<section class="admin-grid">
+    <div class="admin-section">
+        <div class="section-heading">
+            <p class="eyebrow">Users</p>
+            <h2>Cart summary by user</h2>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Items</th>
+                        <th>Qty</th>
+                        <th>Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in user_carts %}
+                        <tr>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>{{ user.distinct_items }}</td>
+                            <td>{{ user.total_quantity }}</td>
+                            <td>{{ user.cart_value|currency }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="admin-section">
+        <div class="section-heading">
+            <p class="eyebrow">Live carts</p>
+            <h2>Products added by users</h2>
+        </div>
+        {% if cart_items %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>User</th>
+                            <th>Price</th>
+                            <th>Qty</th>
+                            <th>Line Total</th>
+                            <th>Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart_items %}
+                            <tr>
+                                <td class="table-product">
+                                    <img src="{{ url_for('static', filename='img/products/' ~ item.image) }}" alt="{{ item.name }}">
+                                    <span>{{ item.name }}</span>
+                                </td>
+                                <td>{{ item.username }}</td>
+                                <td>{{ item.price|currency }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>{{ (item.price * item.quantity)|currency }}</td>
+                                <td>{{ item.updated_at }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h2>No active cart items</h2>
+                <p>When a user adds a product to cart, it will appear here.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="admin-section">
+        <div class="section-heading">
+            <p class="eyebrow">PayU</p>
+            <h2>Recent payment orders</h2>
+        </div>
+        {% if orders %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>User</th>
+                            <th>Amount</th>
+                            <th>Items</th>
+                            <th>Status</th>
+                            <th>PayU Status</th>
+                            <th>Reason</th>
+                            <th>Mode</th>
+                            <th>Transaction</th>
+                            <th>Reconciled</th>
+                            <th>Email</th>
+                            <th>Updated</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                            <tr>
+                                <td>#{{ order.id }}</td>
+                                <td>{{ order.username }}</td>
+                                <td>{{ order.amount|currency }}</td>
+                                <td>{{ order.items }}</td>
+                                <td><span class="status-pill {{ order.status }}">{{ order.status }}</span></td>
+                                <td>{{ order.payu_status or "-" }}</td>
+                                <td>{{ order.payu_error_message or order.payu_field9 or order.payu_verify_message or order.payu_unmappedstatus or "-" }}</td>
+                                <td>
+                                    {{ order.payu_mode or "-" }}
+                                    {% if order.payu_bank_ref_num %}
+                                        <small>Ref: {{ order.payu_bank_ref_num }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ order.txnid }}</td>
+                                <td>{{ order.reconciled_at or "-" }}</td>
+                                <td>
+                                    {{ order.payment_email_status or "Not sent" }}
+                                    {% if order.payment_email_sent_at %}
+                                        <small>{{ order.payment_email_sent_at }}</small>
+                                    {% elif order.payment_email_error %}
+                                        <small>{{ order.payment_email_error }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ order.updated_at }}</td>
+                                <td>
+                                    <form class="inline-form" method="post" action="{{ url_for('reconcile_order', order_id=order.id) }}">
+                                        <button class="table-button" type="submit">Recheck PayU</button>
+                                    </form>
+                                    <form class="inline-form" method="post" action="{{ url_for('send_order_email', order_id=order.id) }}">
+                                        <button class="table-button" type="submit">Send email</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h2>No payment orders yet</h2>
+                <p>PayU checkout attempts will appear here.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

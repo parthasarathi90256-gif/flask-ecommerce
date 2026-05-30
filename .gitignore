@@ -1,0 +1,11 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+shop.db
+instance/
+.pytest_cache/
+.server-*
+server.*.log
+screenshots/
+logs/

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Shopkart - Online Shopping{% endblock %}
+
+{% block content %}
+<section class="hero band">
+    <div class="hero-copy">
+        <p class="eyebrow">Daily deals</p>
+        <h1>Smart shopping, fast carts, clear admin view.</h1>
+        <p>Browse Flipkart-style product cards, add items to your cart, and let the admin see live cart activity in SQLite.</p>
+        <a class="primary-link" href="#products">Shop deals</a>
+    </div>
+    <div class="hero-products" aria-label="Featured products">
+        {% for product in featured %}
+            <a class="mini-product" href="{{ url_for('product_detail', slug=product.slug) }}">
+                <img src="{{ url_for('static', filename='img/products/' ~ product.image) }}" alt="{{ product.name }}">
+                <span>{{ product.name }}</span>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="toolbar band-light" id="products">
+    <div>
+        <p class="eyebrow">Catalog</p>
+        <h2>{% if q %}Results for "{{ q }}"{% elif selected_category %}{{ selected_category }}{% else %}Top offers{% endif %}</h2>
+    </div>
+    <form class="sort-form" method="get" action="{{ url_for('index') }}">
+        {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+        <label for="sort">Sort</label>
+        <select id="sort" name="sort" onchange="this.form.submit()">
+            <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Popularity</option>
+            <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Rating</option>
+            <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+            <option value="new" {% if sort == 'new' %}selected{% endif %}>Newest</option>
+        </select>
+    </form>
+</section>
+
+{% if products %}
+    <section class="product-grid" aria-label="Products">
+        {% for product in products %}
+            <article class="product-card">
+                <a class="product-image" href="{{ url_for('product_detail', slug=product.slug) }}">
+                    <span class="badge">{{ product.badge }}</span>
+                    <img src="{{ url_for('static', filename='img/products/' ~ product.image) }}" alt="{{ product.name }}">
+                </a>
+                <div class="product-info">
+                    <p class="brand-name">{{ product.brand }}</p>
+                    <a class="product-title" href="{{ url_for('product_detail', slug=product.slug) }}">{{ product.name }}</a>
+                    <div class="rating-row">
+                        <span class="rating">{{ "%.1f"|format(product.rating) }}</span>
+                        <span>{{ "{:,}".format(product.reviews) }} reviews</span>
+                    </div>
+                    <div class="price-row">
+                        <strong>{{ product.price|currency }}</strong>
+                        <span>{{ product.mrp|currency }}</span>
+                    </div>
+                    <form class="add-form" action="{{ url_for('add_to_cart', product_id=product.id) }}" method="post">
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit">Add to Cart</button>
+                    </form>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="empty-state">
+        <h2>No products found</h2>
+        <p>Try a different search term or category.</p>
+        <a class="primary-link" href="{{ url_for('index') }}">View all products</a>
+    </section>
+{% endif %}
+{% endblock %}
